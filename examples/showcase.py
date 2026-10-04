@@ -5,8 +5,10 @@ Enlighten UI visual showcase.
 import tkinter as tk
 from tkinter import ttk
 
-from enlighten_ui import ThemeManager
-
+from enlighten_ui import (
+    AppearanceSettingsDialog,
+    ThemeManager,
+)
 
 def main():
     root = tk.Tk()
@@ -61,6 +63,15 @@ def main():
         command=lambda: theme.set_appearance("dark"),
     ).pack(side="left")
 
+    ttk.Button(
+        appearance_controls,
+        text="Settings...",
+        style="Accent.TButton",
+        command=lambda: AppearanceSettingsDialog(
+            root,
+            theme,
+        ),
+    ).pack(side="left", padx=(8, 0))
     # Display settings
     ttk.Label(
         main_frame,
