@@ -16,10 +16,8 @@ def main():
 
     theme = ThemeManager(
         root,
-        app_name="Enlighten UI Showcase",
-        appearance="light",
-        font_size=10,
-        interface_scale=1.0,
+
+	app_name="Enlighten UI Showcase",
     )
 
     theme.apply()
@@ -105,7 +103,9 @@ def main():
         text="Interface scale",
     ).grid(row=0, column=2, sticky="w", padx=(0, 8))
 
-    interface_scale_var = tk.IntVar(value=100)
+    interface_scale_var = tk.IntVar(
+        value=round(theme.interface_scale * 100)
+    )
 
     def apply_interface_scale():
         try:

@@ -5,29 +5,48 @@ Theme management for Enlighten UI.
 from tkinter import ttk
 
 from .palette import get_palette
+from .settings import SettingsStore
 from .styles import configure_styles
 from .typography import create_typography
 
 
 class ThemeManager:
     """
-    Coordinates palette, typography and ttk styles for an application.
+    Coordinates palette, typography, persistence
+    and ttk styles for an application.
     """
 
     def __init__(
         self,
         root,
         app_name: str = "Enlighten Application",
-        appearance: str = "light",
-        font_size: int = 10,
-        interface_scale: float = 1.0,
+        appearance: str | None = None,
+        font_size: int | None = None,
+        interface_scale: float | None = None,
     ):
         self.root = root
         self.app_name = app_name
 
-        self.appearance = appearance
-        self.font_size = font_size
-        self.interface_scale = interface_scale
+        self.settings_store = SettingsStore(app_name)
+        saved = self.settings_store.load()
+
+        self.appearance = (
+            appearance
+            if appearance is not None
+            else saved["appearance"]
+        )
+
+        self.font_size = (
+            font_size
+            if font_size is not None
+            else saved["font_size"]
+        )
+
+        self.interface_scale = (
+            interface_scale
+            if interface_scale is not None
+            else saved["interface_scale"]
+        )
 
         self.style = ttk.Style(root)
 
@@ -42,6 +61,7 @@ class ThemeManager:
         resolved_appearance = self._resolve_appearance()
 
         self.palette = get_palette(resolved_appearance)
+
         self.typography = create_typography(
             self.root,
             base_size=self.font_size,
@@ -58,10 +78,23 @@ class ThemeManager:
             background=self.palette.background,
         )
 
-    def set_appearance(self, appearance: str) -> None:
+    def save_settings(self) -> None:
         """
-        Change between light and dark appearance.
+        Persist current appearance settings.
         """
+        self.settings_store.save(
+            {
+                "appearance": self.appearance,
+                "font_size": self.font_size,
+                "interface_scale": self.interface_scale,
+            }
+        )
+
+    def set_appearance(
+        self,
+        appearance: str,
+        save: bool = True,
+    ) -> None:
 
         appearance = appearance.lower()
 
@@ -73,28 +106,60 @@ class ThemeManager:
         self.appearance = appearance
         self.apply()
 
-    def set_font_size(self, size: int) -> None:
+        if save:
+            self.save_settings()
+
+    def set_font_size(
+        self,
+        size: int,
+        save: bool = True,
+    ) -> None:
+
         if size < 8:
-            raise ValueError("font size must be at least 8")
+            raise ValueError(
+                "font size must be at least 8"
+            )
 
         self.font_size = size
         self.apply()
 
-    def set_interface_scale(self, scale: float) -> None:
+        if save:
+            self.save_settings()
+
+    def set_interface_scale(
+        self,
+        scale: float,
+        save: bool = True,
+    ) -> None:
+
         if scale <= 0:
-            raise ValueError("interface scale must be greater than zero")
+            raise ValueError(
+                "interface scale must be greater than zero"
+            )
 
         self.interface_scale = scale
         self.apply()
+
+        if save:
+            self.save_settings()
+
+    def reset_settings(self) -> None:
+        """
+        Restore Enlighten UI defaults.
+        """
+        self.appearance = "light"
+        self.font_size = 10
+        self.interface_scale = 1.0
+
+        self.apply()
+        self.save_settings()
 
     def _resolve_appearance(self) -> str:
         """
         Resolve the requested appearance.
 
-        System detection will be added through platform adapters later.
-        Until then, System safely falls back to Light.
+        System detection will later use platform adapters.
         """
-
         if self.appearance == "system":
             return "light"
 
