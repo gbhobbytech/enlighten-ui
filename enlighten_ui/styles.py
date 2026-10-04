@@ -101,6 +101,13 @@ def configure_styles(
     )
 
     style.configure(
+        "SurfaceSubheading.TLabel",
+        background=palette.surface,
+        foreground=palette.text,
+        font=typography.subheading,
+    )
+
+    style.configure(
         "SurfaceMuted.TLabel",
         background=palette.surface,
         foreground=palette.text_muted,

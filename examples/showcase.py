@@ -11,13 +11,15 @@ from enlighten_ui import ThemeManager
 def main():
     root = tk.Tk()
     root.title("Enlighten UI Showcase")
-    root.geometry("820x620")
-    root.minsize(720, 520)
+    root.geometry("860x700")
+    root.minsize(760, 560)
 
     theme = ThemeManager(
         root,
         app_name="Enlighten UI Showcase",
         appearance="light",
+        font_size=10,
+        interface_scale=1.0,
     )
 
     theme.apply()
@@ -25,7 +27,6 @@ def main():
     main_frame = ttk.Frame(root, padding=24)
     main_frame.pack(fill="both", expand=True)
 
-    # Header
     ttk.Label(
         main_frame,
         text="Enlighten UI",
@@ -38,25 +39,104 @@ def main():
         style="Muted.TLabel",
     ).pack(anchor="w", pady=(2, 20))
 
-    # Appearance controls
-    controls = ttk.Frame(main_frame)
-    controls.pack(fill="x", pady=(0, 20))
+    # Appearance
+    ttk.Label(
+        main_frame,
+        text="Appearance",
+        style="Heading.TLabel",
+    ).pack(anchor="w", pady=(0, 10))
+
+    appearance_controls = ttk.Frame(main_frame)
+    appearance_controls.pack(fill="x", pady=(0, 18))
 
     ttk.Button(
-        controls,
+        appearance_controls,
         text="Light",
         style="Secondary.TButton",
         command=lambda: theme.set_appearance("light"),
     ).pack(side="left", padx=(0, 8))
 
     ttk.Button(
-        controls,
+        appearance_controls,
         text="Dark",
         style="Secondary.TButton",
         command=lambda: theme.set_appearance("dark"),
     ).pack(side="left")
 
-    # Buttons section
+    # Display settings
+    ttk.Label(
+        main_frame,
+        text="Display settings",
+        style="Heading.TLabel",
+    ).pack(anchor="w", pady=(0, 10))
+
+    display_controls = ttk.Frame(main_frame)
+    display_controls.pack(fill="x", pady=(0, 22))
+
+    ttk.Label(
+        display_controls,
+        text="Font size",
+    ).grid(row=0, column=0, sticky="w", padx=(0, 8))
+
+    font_size_var = tk.IntVar(value=theme.font_size)
+
+    def apply_font_size():
+        try:
+            value = int(font_size_var.get())
+            theme.set_font_size(value)
+        except (ValueError, tk.TclError):
+            font_size_var.set(theme.font_size)
+
+    font_spinbox = ttk.Spinbox(
+        display_controls,
+        from_=8,
+        to=16,
+        increment=1,
+        width=5,
+        textvariable=font_size_var,
+        command=apply_font_size,
+    )
+    font_spinbox.grid(row=0, column=1, sticky="w", padx=(0, 24))
+    font_spinbox.bind("<Return>", lambda event: apply_font_size())
+    font_spinbox.bind("<FocusOut>", lambda event: apply_font_size())
+
+    ttk.Label(
+        display_controls,
+        text="Interface scale",
+    ).grid(row=0, column=2, sticky="w", padx=(0, 8))
+
+    interface_scale_var = tk.IntVar(value=100)
+
+    def apply_interface_scale():
+        try:
+            percentage = int(interface_scale_var.get())
+            percentage = max(80, min(140, percentage))
+            interface_scale_var.set(percentage)
+            theme.set_interface_scale(percentage / 100.0)
+        except (ValueError, tk.TclError):
+            interface_scale_var.set(round(theme.interface_scale * 100))
+
+    scale_spinbox = ttk.Spinbox(
+        display_controls,
+        from_=80,
+        to=140,
+        increment=10,
+        width=5,
+        textvariable=interface_scale_var,
+        command=apply_interface_scale,
+    )
+    scale_spinbox.grid(row=0, column=3, sticky="w")
+
+    scale_spinbox.bind("<Return>", lambda event: apply_interface_scale())
+    scale_spinbox.bind("<FocusOut>", lambda event: apply_interface_scale())
+
+    ttk.Label(
+        display_controls,
+        text="%",
+        style="Muted.TLabel",
+    ).grid(row=0, column=4, sticky="w", padx=(4, 0))
+
+    # Buttons
     ttk.Label(
         main_frame,
         text="Buttons",
@@ -153,7 +233,7 @@ def main():
         variable=radio_value,
     ).pack(side="left")
 
-    # Card example
+    # Surface
     ttk.Label(
         main_frame,
         text="Surface",
@@ -170,8 +250,7 @@ def main():
     ttk.Label(
         card,
         text="Reusable surface",
-        style="Surface.TLabel",
-        font=theme.typography.subheading,
+        style="SurfaceSubheading.TLabel",
     ).pack(anchor="w")
 
     ttk.Label(
@@ -183,7 +262,7 @@ def main():
         style="SurfaceMuted.TLabel",
     ).pack(anchor="w", pady=(4, 0))
 
-    # Status example
+    # Status
     ttk.Label(
         main_frame,
         text="Status",
