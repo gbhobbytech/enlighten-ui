@@ -235,6 +235,40 @@ def configure_styles(
     )
 
     style.configure(
+        "TSpinbox",
+        fieldbackground=palette.surface,
+        background=palette.surface,
+        foreground=palette.text,
+        insertcolor=palette.text,
+        arrowcolor=palette.text,
+        bordercolor=palette.border,
+        lightcolor=palette.border,
+        darkcolor=palette.border,
+        padding=(small_pad_x, small_pad_y),
+    )
+
+    style.map(
+        "TSpinbox",
+        fieldbackground=[
+            ("disabled", palette.disabled_bg),
+            ("readonly", palette.surface),
+            ("!disabled", palette.surface),
+        ],
+        foreground=[
+            ("disabled", palette.disabled_fg),
+            ("readonly", palette.text),
+            ("!disabled", palette.text),
+        ],
+        bordercolor=[
+            ("focus", palette.focus),
+        ],
+        arrowcolor=[
+            ("disabled", palette.disabled_fg),
+            ("!disabled", palette.text),
+        ],
+    )
+
+    style.configure(
         "TCombobox",
         fieldbackground=palette.surface,
         background=palette.surface,
