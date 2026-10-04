@@ -5,6 +5,7 @@ Theme management for Enlighten UI.
 from tkinter import ttk
 
 from .palette import get_palette
+from .platform import get_system_appearance
 from .settings import SettingsStore
 from .styles import configure_styles
 from .typography import create_typography
@@ -158,9 +159,9 @@ class ThemeManager:
         """
         Resolve the requested appearance.
 
-        System detection will later use platform adapters.
+        System mode follows the host operating system preference.
         """
         if self.appearance == "system":
-            return "light"
+            return get_system_appearance()
 
         return self.appearance

@@ -27,8 +27,27 @@ class AppearanceSettingsDialog(tk.Toplevel):
 
         self.protocol("WM_DELETE_WINDOW", self._close)
 
+        self.update_idletasks()
+        self._centre_on_parent()
+
         self.grab_set()
         self.focus_set()
+
+    def _centre_on_parent(self):
+        self.update_idletasks()
+
+        width = self.winfo_width()
+        height = self.winfo_height()
+
+        parent_x = self.parent.winfo_rootx()
+        parent_y = self.parent.winfo_rooty()
+        parent_width = self.parent.winfo_width()
+        parent_height = self.parent.winfo_height()
+
+        x = parent_x + (parent_width - width) // 2
+        y = parent_y + (parent_height - height) // 2
+
+        self.geometry(f"+{x}+{y}")
 
     def _build_ui(self):
         container = ttk.Frame(
