@@ -1,4 +1,4 @@
-﻿"""
+"""
 Enlighten UI visual showcase.
 """
 
@@ -327,7 +327,7 @@ def main():
 
     ttk.Label(
         main_frame,
-        text="â— Service available",
+        text="\u25CF Service available",
         foreground=theme.palette.success,
     ).pack(anchor="w")
 
