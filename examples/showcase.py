@@ -1,4 +1,4 @@
-"""
+﻿"""
 Enlighten UI visual showcase.
 """
 
@@ -244,6 +244,51 @@ def main():
         variable=radio_value,
     ).pack(side="left")
 
+    # Classic Tk widgets
+    ttk.Label(
+        main_frame,
+        text="Classic Tk widgets",
+        style="Heading.TLabel",
+    ).pack(anchor="w", pady=(0, 10))
+
+    classic_frame = ttk.Frame(main_frame)
+    classic_frame.pack(fill="x", pady=(0, 24))
+
+    classic_list = tk.Listbox(
+        classic_frame,
+        height=4,
+    )
+    classic_list.pack(
+        side="left",
+        fill="x",
+        expand=True,
+        padx=(0, 12),
+    )
+
+    for item in [
+        "Disk image",
+        "Tape file",
+        "ROM image",
+    ]:
+        classic_list.insert(tk.END, item)
+
+    classic_text = tk.Text(
+        classic_frame,
+        height=4,
+        width=32,
+    )
+    classic_text.insert(
+        "1.0",
+        "Classic Tk Text widget\nTheme switching test",
+    )
+    classic_text.pack(
+        side="left",
+        fill="x",
+        expand=True,
+    )
+
+    theme.register_tk_widget(classic_list)
+    theme.register_tk_widget(classic_text)
     # Surface
     ttk.Label(
         main_frame,
@@ -282,7 +327,7 @@ def main():
 
     ttk.Label(
         main_frame,
-        text="● Service available",
+        text="â— Service available",
         foreground=theme.palette.success,
     ).pack(anchor="w")
 
@@ -291,3 +336,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

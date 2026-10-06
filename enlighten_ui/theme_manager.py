@@ -8,6 +8,7 @@ from .palette import get_palette
 from .platform import get_system_appearance
 from .settings import SettingsStore
 from .styles import configure_styles
+from .tk_helpers import style_tk_widget
 from .typography import create_typography
 
 
@@ -54,6 +55,8 @@ class ThemeManager:
         self.palette = None
         self.typography = None
 
+        self._tk_widgets = []
+
     def apply(self) -> None:
         """
         Apply the current Enlighten appearance.
@@ -79,6 +82,51 @@ class ThemeManager:
             background=self.palette.background,
         )
 
+        self._apply_registered_tk_widgets()
+
+    def register_tk_widget(self, widget) -> None:
+        """
+        Register a classic Tk widget for Enlighten styling.
+
+        Registered widgets are automatically restyled whenever
+        the appearance changes.
+        """
+        if widget not in self._tk_widgets:
+            self._tk_widgets.append(widget)
+
+        if self.palette is not None and self.typography is not None:
+            style_tk_widget(
+                widget,
+                self.palette,
+                self.typography,
+            )
+
+    def unregister_tk_widget(self, widget) -> None:
+        """
+        Remove a classic Tk widget from automatic theme updates.
+        """
+        if widget in self._tk_widgets:
+            self._tk_widgets.remove(widget)
+
+    def _apply_registered_tk_widgets(self) -> None:
+        """
+        Restyle all currently registered classic Tk widgets.
+        """
+        active_widgets = []
+
+        for widget in self._tk_widgets:
+            try:
+                if widget.winfo_exists():
+                    style_tk_widget(
+                        widget,
+                        self.palette,
+                        self.typography,
+                    )
+                    active_widgets.append(widget)
+            except Exception:
+                pass
+
+        self._tk_widgets = active_widgets
     def save_settings(self) -> None:
         """
         Persist current appearance settings.
@@ -165,3 +213,6 @@ class ThemeManager:
             return get_system_appearance()
 
         return self.appearance
+
+
+
